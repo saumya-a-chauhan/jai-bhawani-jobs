@@ -4,7 +4,7 @@
 //   RESEND_API_KEY key from resend.com, used to send the email alert
 //   ALERT_TO       office email address
 //   ALERT_FROM     sender, e.g. "Website <onboarding@resend.dev>"
-// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are filled in by Supabase.
+// SUPABASE_URL and the database keys are filled in by Supabase.
 
 const MAX_PER_PHONE_PER_DAY = 5;
 const MAX_PER_HOUR = 40; // protects the daily email limit from a flood of fake forms
@@ -37,6 +37,16 @@ export function alertEmail(e) {
   };
 }
 
+// New projects list their secret keys as JSON. Older ones have a single service_role key, sent twice.
+export function dbKeys(env) {
+  try {
+    const keys = JSON.parse(env.SUPABASE_SECRET_KEYS);
+    const key = keys.default ?? Object.values(keys)[0];
+    if (typeof key === 'string' && key) return { apikey: key };
+  } catch { /* not a new project */ }
+  return { apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` };
+}
+
 export async function handle(req, env, fetcher = fetch) {
   const allowed = (env.SITE_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean);
   const origin = req.headers.get('origin') || '';
@@ -67,7 +77,7 @@ export async function handle(req, env, fetcher = fetch) {
 
   const db = (path, init = {}) => fetcher(`${env.SUPABASE_URL}/rest/v1/enquiries${path}`, {
     ...init,
-    headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, 'content-type': 'application/json', prefer: 'return=minimal' },
+    headers: { ...dbKeys(env), 'content-type': 'application/json', prefer: 'return=minimal' },
   });
   const recent = async (ms, extra, limit) => {
     const since = encodeURIComponent(new Date(Date.now() - ms).toISOString());

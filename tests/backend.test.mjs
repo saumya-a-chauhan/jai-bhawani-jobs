@@ -94,3 +94,9 @@ test('a failed email does not lose the enquiry', async () => {
   assert.equal((await t.pg.query('select count(*)::int n from public.enquiries')).rows[0].n, 1);
   await t.stop();
 });
+
+test('the form handler uses new secret keys, and falls back to the old key', async () => {
+  const { dbKeys } = await import('../supabase/functions/enquiry/handler.js');
+  assert.deepEqual(dbKeys({ SUPABASE_SECRET_KEYS: '{"default":"sb_secret_x"}', SUPABASE_SERVICE_ROLE_KEY: 'old' }), { apikey: 'sb_secret_x' });
+  for (const bad of [undefined, '', '{}', 'oops']) assert.deepEqual(dbKeys({ SUPABASE_SECRET_KEYS: bad, SUPABASE_SERVICE_ROLE_KEY: 'old' }), { apikey: 'old', authorization: 'Bearer old' });
+});
