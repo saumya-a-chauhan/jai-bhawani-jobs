@@ -9,4 +9,7 @@ export const BIZ = {
 // null = demo mode: data stays in the visitor's own browser.
 // Live: { url: 'https://xxxx.supabase.co', key: 'the publishable (anon) key' }
 // That key is meant to be public. Never put the service_role key here.
-export const BACKEND = null;
+export const BACKEND = {
+  url: 'https://nffvscrfqwevdrbbplzd.supabase.co',
+  key: 'sb_publishable_e989Q4jRCYMyLuqsbocf5w_4OkxlBbx',
+};

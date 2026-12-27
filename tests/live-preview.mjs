@@ -14,7 +14,11 @@ http.createServer(async (req, res) => {
   if (file.includes('..')) { res.writeHead(400); res.end(); return; }
   try {
     let body = await readFile(join(root, file));
-    if (path === '/assets/config.js') body = String(body).replace('BACKEND = null', `BACKEND = { url: '${db.base}', key: 'pub' }`);
+    if (path === '/assets/config.js') {
+      // Never let this test page reach the real database.
+      body = String(body).replace(/BACKEND = [^;]+;/, `BACKEND = { url: '${db.base}', key: 'pub' };`);
+      if (!body.includes(db.base) || body.includes('sb_publishable')) throw new Error('could not swap in the test database');
+    }
     res.writeHead(200, { 'content-type': types[extname(file)] || 'text/plain', 'cache-control': 'no-store' });
     res.end(body);
   } catch { res.writeHead(404); res.end(); }
