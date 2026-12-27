@@ -74,10 +74,13 @@ message and needs business verification with Meta.
 5. Deploy the function: `npx supabase functions deploy enquiry --project-ref PROJECT_ID`
    and set its secrets `SITE_ORIGIN`, `RESEND_API_KEY`, `ALERT_TO`.
 6. In `assets/config.js`, set `BACKEND` to the project address and publishable key.
-7. In `index.html`, remove the `noindex` line so Google can list the site.
+7. Cloudflare Pages builds the site from the `main` branch on GitHub after every push.
+   Build command: `mkdir -p dist && cp -r *.html assets dist && (cp robots.txt sitemap.xml dist || true)`, output folder `dist`.
+8. When the address changes, update it in `index.html`, `admin.html`, `robots.txt`, `sitemap.xml`
+   and the function's `SITE_ORIGIN` secret.
 
-8. Host the live site on Cloudflare Pages. GitHub Pages is fine for the demo, but its rules do not
-   allow a site that runs a business. Then change the `og:` addresses in `index.html`.
+Live address: https://jaibhawanijobs.pages.dev. The old GitHub Pages address forwards to it.
+The form handler was deployed from the Supabase dashboard as one file: `handler.js` plus the last line of `index.ts`.
 
 A free Supabase project pauses after about a week with almost no use. Regular visitors
 prevent that. The paid plan removes the limit.
