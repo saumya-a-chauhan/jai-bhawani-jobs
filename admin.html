@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin: Jai Bhawani jobs</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#5a2a8f">
+<link rel="icon" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<script type="module" src="assets/admin.js"></script>
+</head>
+<body class="admin">
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><img src="assets/crest.webp" alt="" width="52" height="56"><span><b>Jai Bhawani</b><small>Admin</small></span></a>
+  <a href="./">See website</a>
+  <button class="link" id="signOut" type="button" hidden>Sign out</button>
+</div></header>
+
+<main class="wrap">
+  <section class="gate" id="gate" hidden>
+    <h1>Manage your jobs</h1>
+    <form id="demoGate" hidden>
+      <p>This is a demo. Changes are saved on this device only, so try anything. On the live website you will sign in here with your own password.</p>
+      <button class="btn rani" type="submit">Open demo panel</button>
+    </form>
+    <form id="loginForm" hidden>
+      <label><span>Email</span><input name="email" type="email" required autocomplete="username"></label>
+      <label><span>Password</span><input name="password" type="password" required autocomplete="current-password"></label>
+      <p class="msg" id="loginMsg" role="alert"></p>
+      <button class="btn rani" type="submit">Sign in</button>
+    </form>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Show">
+        <button type="button" data-view="jobs" aria-pressed="true">Jobs</button>
+        <button type="button" data-view="enquiries" aria-pressed="false">Enquiries<span class="n" id="newCount" hidden></span></button>
+      </div>
+      <button class="btn rani" id="add" type="button">Post a new job</button>
+    </div>
+    <div class="sum"><span id="sum" aria-live="polite"></span><input id="find" type="search" aria-label="Find in this list" placeholder="Find in this list" autocomplete="off"></div>
+    <div class="rows" id="rows"></div>
+    <p class="foot"><button class="btn line" id="download" type="button">Download all data</button></p>
+    <p class="small" id="demoFoot">Demo: this data is on this device only. <button class="link" id="reset" type="button">Bring back the sample data</button></p>
+  </section>
+</main>
+
+<dialog id="editor" aria-labelledby="edTitle">
+  <button class="x" type="button" data-close aria-label="Close">×</button>
+  <h2 id="edTitle">Post a new job</h2>
+  <form id="jobForm" class="form" novalidate>
+    <label class="wide"><span>Job title</span><input name="title" list="roleList" maxlength="80" autocomplete="off"></label>
+    <label><span>People needed</span><input name="openings" type="number" min="1" max="999" inputmode="numeric"></label>
+    <label><span>Already filled</span><input name="filled" type="number" min="0" max="999" inputmode="numeric"></label>
+    <label><span>Organisation (optional)</span><input name="organisation" maxlength="80" autocomplete="off"></label>
+    <label><span>Place</span><input name="city" list="cityList" maxlength="80" autocomplete="off"></label>
+    <label><span>Where they work</span><select name="mode"><option value="onsite">On site</option><option value="remote">Remote</option><option value="hybrid">Part remote</option></select></label>
+    <label><span>Pay (optional)</span><input name="pay" maxlength="60" placeholder="₹14,000 a month"></label>
+    <label><span>Type of work</span><select name="category"></select></label>
+    <label><span>Timing (optional)</span><input name="shift" maxlength="80"></label>
+    <label class="wide"><span>What the person needs (optional)</span><input name="needs" maxlength="120" placeholder="10th pass, 1 year of experience"></label>
+    <label class="wide"><span>Details (optional)</span><textarea name="notes" rows="2" maxlength="500"></textarea></label>
+    <label class="check wide"><input type="checkbox" name="urgent"><span>Mark as urgent</span></label>
+    <p class="msg wide" id="jobMsg" role="alert"></p>
+    <button class="btn rani wide" type="submit" id="save">Post job</button>
+  </form>
+  <datalist id="roleList"></datalist><datalist id="cityList"></datalist>
+</dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

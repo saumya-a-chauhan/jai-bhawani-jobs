@@ -1,0 +1,3 @@
+# Visitors are not signed in, so this function must accept calls without a login.
+[functions.enquiry]
+verify_jwt = false
