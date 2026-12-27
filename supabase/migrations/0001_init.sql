@@ -8,7 +8,7 @@ create table public.jobs (
   id           uuid primary key default gen_random_uuid(),
   title        text not null check (char_length(title) between 1 and 80),
   organisation text not null default '' check (char_length(organisation) <= 80),
-  category     text not null check (category in ('security','office','accounts','it','health','technical','driving','housekeeping','other')),
+  category     text not null check (category in ('security','office','accounts','it','health','technical','driving','housekeeping','education','other')),
   city         text not null check (char_length(city) between 1 and 80),
   mode         text not null default 'onsite' check (mode in ('onsite','remote','hybrid')),
   openings     int  not null check (openings between 1 and 999),

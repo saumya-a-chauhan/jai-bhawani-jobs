@@ -42,3 +42,16 @@ test('similar to a job', () => {
   assert.equal(similarTo(jobs[4], jobs)[0].id, 'cook');
   assert.ok(similarTo(jobs[0], jobs).every((x) => x.id !== 'guard' && x.id !== 'driver'));
 });
+test('every category in the roles, search and database agrees, and all 150 posts are listed', async () => {
+  const { ROLES, SERVICES, ALL_ROLES, categoryOf } = await import('../assets/roles.js');
+  const { CATEGORIES, SERVICE_TEXT, LANGS } = await import('../assets/text.js');
+  const { readFile } = await import('node:fs/promises');
+  const sql = await readFile(new URL('../supabase/migrations/0001_init.sql', import.meta.url), 'utf8');
+  const inDb = sql.match(/category in \(([^)]+)\)/)[1].replace(/'/g, '').split(',').sort();
+  assert.deepEqual(Object.keys(CATEGORIES).sort(), inDb);
+  assert.ok(Object.keys(ROLES).every((c) => inDb.includes(c)) && inDb.includes(categoryOf('Teacher')));
+  assert.equal(new Set(ALL_ROLES).size, 150);
+  assert.equal(Object.keys(SERVICES).length, 9);
+  for (const k of Object.keys(SERVICES)) for (const part of SERVICE_TEXT[k]) assert.equal(part.filter(Boolean).length, LANGS.length);
+  assert.deepEqual(search([j('t', 'Teacher', 'education', 'Dehradun')], 'शिक्षक').found.map((x) => x.id), ['t']);
+});

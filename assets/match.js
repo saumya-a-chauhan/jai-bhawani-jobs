@@ -24,6 +24,7 @@ const KINDS = [
   ['housekeeping', 'cook chef kitchen bawarchi rasoiya halwai waiter pantry रसोइया बावर्ची कुक हलवाई वेटर ਰਸੋਈਆ ਕੁੱਕ রাঁধুনি কুক भान्से'],
   ['housekeeping', 'peon mts chaprasi office-boy चपरासी ਚਪੜਾਸੀ পিয়ন'],
   ['housekeeping', 'gardener mali garden माली ਮਾਲੀ মালি'],
+  ['education', 'teacher tutor teaching school principal शिक्षक टीचर अध्यापक स्कूल ਅਧਿਆਪਕ ਟੀਚਰ শিক্ষক টিচার विद्यालय'],
 ].map(([category, words]) => ({ category, words: words.normalize('NFC').split(' ') }));
 
 const PLACES = {

@@ -167,3 +167,26 @@ export const ROLES = {
   "Medical Record Technician"
  ]
 };
+
+// The 9 services from the original site, each with its posts. A post can belong to more than one service.
+const all = Object.values(ROLES).flat();
+const pick = (...names) => names.map((n) => { if (!all.includes(n)) throw new Error(`Unknown post: ${n}`); return n; });
+export const SERVICES = {
+  security: [...ROLES.security, 'CCTV Operator'],
+  office: [...ROLES.office, ...ROLES.accounts],
+  it: ROLES.it,
+  health: ROLES.health,
+  education: ['Teacher', ...pick('Office Assistant', 'Office Clerk', 'Computer Operator', 'Receptionist', 'Accountant', 'Peon', 'Multi-Tasking Staff (MTS)', 'Bus Driver', 'Security Guard', 'Housekeeping Staff')],
+  technical: ROLES.technical,
+  housekeeping: ROLES.housekeeping,
+  skilled: [...ROLES.driving, ...pick('Mason', 'Carpenter', 'Painter', 'Plumber', 'Welder', 'Office Boy / Office Helper')],
+  special: pick('Stenographer', 'Personal Assistant (PA)', 'Private Secretary', 'Hindi Typist', 'English Typist', 'Data Entry Operator', 'Record Keeper', 'Document Controller', 'MIS Executive', 'MIS Data Analyst', 'Desktop Publishing (DTP) Operator', 'Medical Record Technician'),
+};
+export const ALL_ROLES = all;
+export const ROLE_NAMES = [...all, 'Teacher']; // suggestions while typing
+
+/** The job category for a post name, or undefined if it is not in the list. */
+export function categoryOf(title) {
+  const t = title.trim().toLowerCase();
+  return t === 'teacher' ? 'education' : Object.keys(ROLES).find((c) => ROLES[c].some((r) => r.toLowerCase() === t));
+}

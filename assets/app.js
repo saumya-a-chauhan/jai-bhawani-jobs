@@ -1,6 +1,6 @@
 import { BIZ } from './config.js';
-import { ROLES } from './roles.js';
-import { T, CATEGORIES, LANGS } from './text.js';
+import { SERVICES, ALL_ROLES, ROLE_NAMES } from './roles.js';
+import { T, CATEGORIES, SERVICE_TEXT, LANGS } from './text.js';
 import { store } from './store.js';
 import { search, similarTo } from './match.js';
 import { $, esc, left, isFilled, waLink, mailLink, cleanPhone, timeAgo, jobUrl, icon, toast } from './common.js';
@@ -183,24 +183,28 @@ cbForm.addEventListener('submit', async (e) => {
 const TILE_ICONS = {
   security: '<path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
   office: '<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/>',
-  accounts: '<path d="M6 3h12v18H6zM9 7h6M9 12h1M14 12h1M9 16h1M14 16h1"/>',
+  education: '<path d="M2 9l10-5 10 5-10 5zM6 11.500V17c3 2.500 9 2.500 12 0v-5.500M22 9v6"/>',
   it: '<path d="M3 5h18v11H3zM9 20h6M12 16v4"/>',
   health: '<path d="M4 4h16v16H4zM12 8v8M8 12h8"/>',
   technical: '<path d="M14 7a4 4 0 0 1 5-4l-2.500 3 1.500 2 3-1a4 4 0 0 1-5.500 4L8 19l-3-3 7.500-7A4 4 0 0 1 14 7z"/>',
-  driving: '<path d="M2 6h12v10H2zM14 10h4l4 3v3h-8zM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17.500 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>',
-  housekeeping: '<path d="M4 10h16v3a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7zM8 6V4M12 6V3M16 6V4"/>',
+  skilled: '<path d="M2 6h12v10H2zM14 10h4l4 3v3h-8zM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17.500 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>',
+  housekeeping: '<path d="M12 3v9M8 12h8l2 9H6zM10 16v5M14 16v5"/>',
+  special: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>',
 };
 
+const roleButton = (r) => `<button type="button" data-role="${esc(r)}">${esc(r)}</button>`;
+
 function drawServices() {
-  $('#tiles').innerHTML = Object.keys(ROLES).map((c) => `<button type="button" class="tile t-${c}" data-tile="${c}" aria-pressed="${c === tile}" aria-controls="roles">
-    <svg viewBox="0 0 24 24" aria-hidden="true">${TILE_ICONS[c]}</svg><b>${esc(cat(c))}</b><span>${t('roles', { n: ROLES[c].length })}</span></button>`).join('');
-  $('#roles').innerHTML = ROLES[tile].map((r) => `<button type="button" data-role="${esc(r)}">${esc(r)}</button>`).join('');
+  $('#tiles').innerHTML = Object.keys(SERVICES).map((c) => `<button type="button" class="tile t-${c}" data-tile="${c}" aria-pressed="${c === tile}" aria-controls="roles">
+    <svg viewBox="0 0 24 24" aria-hidden="true">${TILE_ICONS[c]}</svg><b>${esc(SERVICE_TEXT[c][0][lang])}</b><span>${esc(SERVICE_TEXT[c][1][lang])}</span></button>`).join('');
+  $('#roles').innerHTML = `<h3>${esc(SERVICE_TEXT[tile][0][lang])}</h3>${SERVICES[tile].map(roleButton).join('')}`;
+  $('#allRoles').innerHTML = ALL_ROLES.map((r) => `<li>${roleButton(r)}</li>`).join('');
 }
 
 document.addEventListener('click', (e) => {
   const hit = (name) => e.target.closest(`[data-${name}]`)?.dataset[name];
   if (hit('open')) location.hash = `job=${encodeURIComponent(hit('open'))}`;
-  if (hit('tile')) { tile = hit('tile'); drawServices(); $(`[data-tile="${tile}"]`).focus({ preventScroll: true }); }
+  if (hit('tile')) { tile = hit('tile'); drawServices(); $(`[data-tile="${tile}"]`).focus({ preventScroll: true }); $('#roles').scrollIntoView({ block: 'nearest' }); }
   if (hit('role')) {
     showForm();
     reqForm.elements.role.value = hit('role');
@@ -254,7 +258,7 @@ $('#heroFind').addEventListener('submit', (e) => {
 });
 $('#filters').addEventListener('input', drawBoard);
 $('#filters').addEventListener('submit', (e) => e.preventDefault());
-$('#roleList').innerHTML = Object.values(ROLES).flat().map((r) => `<option value="${esc(r)}">`).join('');
+$('#roleList').innerHTML = ROLE_NAMES.map((r) => `<option value="${esc(r)}">`).join('');
 $('#year').textContent = new Date().getFullYear();
 $('#demoBar').hidden = $('#doneDemo').hidden = !store.demo;
 

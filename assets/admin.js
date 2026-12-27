@@ -1,5 +1,5 @@
 import { BIZ } from './config.js';
-import { ROLES } from './roles.js';
+import { ROLE_NAMES, categoryOf } from './roles.js';
 import { CATEGORIES } from './text.js';
 import { store } from './store.js';
 import { $, esc, left, isFilled, waLink, timeAgo, jobUrl, icon, toast } from './common.js';
@@ -126,7 +126,6 @@ $('#rows').addEventListener('click', async (event) => {
 const dlg = $('#editor');
 const form = $('#jobForm');
 const FIELDS = ['title', 'openings', 'filled', 'organisation', 'city', 'mode', 'pay', 'category', 'shift', 'needs', 'notes'];
-const categoryOf = (title) => Object.keys(ROLES).find((c) => ROLES[c].some((r) => r.toLowerCase() === title.trim().toLowerCase()));
 
 function openEditor(job, enquiry = null) {
   editing = job;
@@ -231,7 +230,7 @@ $('#reset').onclick = async () => {
 };
 for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => { view = b.dataset.view; $('#find').value = ''; draw(); };
 form.elements.category.innerHTML = Object.entries(CATEGORIES).map(([id, names]) => `<option value="${id}">${esc(names[0])}</option>`).join('');
-$('#roleList').innerHTML = Object.values(ROLES).flat().map((r) => `<option value="${esc(r)}">`).join('');
+$('#roleList').innerHTML = ROLE_NAMES.map((r) => `<option value="${esc(r)}">`).join('');
 $('#demoFoot').hidden = !store.demo;
 store.onChange(() => { if (!$('#panel').hidden && !busy) refresh(); }, { poll: true });
 if (store.signedIn()) showPanel(); else showGate();

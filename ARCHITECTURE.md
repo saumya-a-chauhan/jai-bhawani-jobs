@@ -33,7 +33,7 @@ cheap phones, hosts for free, and any developer can edit it.
 | `assets/text.js` | Every sentence in English, Hindi, Punjabi, Bengali and Nepali |
 | `assets/match.js` | Search: other words, spelling mistakes, similar jobs |
 | `assets/store.js` | The only file that reads or writes data (demo or live) |
-| `assets/roles.js` | The 150 roles |
+| `assets/roles.js` | The 150 posts, and the 9 services from the original site |
 | `assets/style.css` | Colours and layout |
 
 The phone number, email and offices also appear in `index.html`, so change them there too.
