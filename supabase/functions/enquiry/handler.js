@@ -103,10 +103,13 @@ export async function handle(req, env, fetcher = fetch) {
     try {
       const sent = await fetcher('https://api.resend.com/emails', {
         method: 'POST',
-        headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+        headers: { authorization: `Bearer ${env.RESEND_API_KEY.trim()}`, 'content-type': 'application/json' },
         body: JSON.stringify({ from: env.ALERT_FROM || 'Website <onboarding@resend.dev>', to: [env.ALERT_TO], ...(e.email && { reply_to: e.email }), ...alertEmail(e) }),
       });
-      if (!sent.ok) console.error('email alert failed:', sent.status);
+      if (!sent.ok) {
+        const why = await sent.json().catch(() => ({}));
+        console.error('email alert failed:', sent.status, why.name ?? '', why.message ?? '');
+      }
     } catch (err) { console.error('email alert failed:', err.message); }
   }
   return reply(200, { ok: true });
