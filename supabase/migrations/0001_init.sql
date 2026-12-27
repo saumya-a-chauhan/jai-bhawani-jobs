@@ -57,6 +57,8 @@ grant select on public.jobs to anon;
 grant select, insert, update, delete on public.jobs to authenticated;
 grant select, insert, update, delete on public.enquiries to authenticated;
 grant select, insert on public.enquiries to service_role;
+revoke all on function public.is_admin() from public;
+grant execute on function public.is_admin() to authenticated;
 
 create policy "anyone reads visible jobs" on public.jobs for select to anon using (not hidden);
 create policy "signed-in reads jobs"      on public.jobs for select to authenticated using (not hidden or public.is_admin());
