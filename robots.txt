@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jaibhawanijobs.pages.dev/sitemap.xml
+Sitemap: https://www.jaibhawanienterprises.in/sitemap.xml

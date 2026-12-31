@@ -79,7 +79,9 @@ message and needs business verification with Meta.
 8. When the address changes, update it in `index.html`, `admin.html`, `robots.txt`, `sitemap.xml`
    and the function's `SITE_ORIGIN` secret.
 
-Live address: https://jaibhawanijobs.pages.dev. The old GitHub Pages address forwards to it.
+Live address: https://www.jaibhawanienterprises.in. The old `pages.dev` and GitHub Pages addresses forward to it.
+The domain is registered and managed at GoDaddy, on GoDaddy's nameservers: `www` is a CNAME to
+`jaibhawanijobs.pages.dev`, and GoDaddy forwards the address without `www` to `www`.
 The form handler was deployed from the Supabase dashboard as one file: `handler.js` plus the last line of `index.ts`.
 
 A free Supabase project pauses after about a week with almost no use. Regular visitors
