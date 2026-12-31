@@ -57,13 +57,16 @@ button { cursor: pointer; }
 .topbar .wrap { display: flex; flex-wrap: wrap; gap: 2px 26px; padding-block: 7px 5px; }
 .topbar span { margin-right: auto; }
 .topbar a { text-decoration: none; }
+.topbar i { font-style: normal; }
+.topbar .ceo-bar { display: none; }
 .topbar a:hover { text-decoration: underline; }
-.top .wrap { display: flex; align-items: center; gap: 18px; min-height: 70px; }
+.top .wrap { display: flex; align-items: center; gap: 18px; min-height: 70px; padding-block: 8px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; margin-right: auto; }
 .brand img { width: 46px; height: auto; }
 .brand b { display: block; font-size: 1.1875rem; font-weight: 800; font-stretch: 88%; line-height: 1.1; }
 .brand small { display: block; color: var(--ink-2); font-size: .875rem; line-height: 1.25; }
 .brand .trio { color: #96154f; font-weight: 700; }
+.brand .ceo { font-weight: 600; }
 .top nav { display: flex; gap: 20px; }
 .top nav a { text-decoration: none; font-weight: 600; padding: 10px 0; }
 .top nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
@@ -215,6 +218,10 @@ figcaption span { display: block; }
 .contact-top { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 20px; }
 .contact-top a { display: block; font-weight: 700; overflow-wrap: anywhere; padding: 4px 0; }
 .contact-top .big { font-size: clamp(2.25rem, 6vw, 3.25rem); font-weight: 800; font-stretch: 80%; line-height: 1; text-decoration: none; }
+.ceo-card { display: flex; align-items: center; gap: 16px; width: fit-content; margin-top: 26px; padding: 16px 26px 14px 18px; border: 1.5px solid transparent; border-radius: 20px; background: linear-gradient(115deg, #fff3cf, #ffdccb 55%, #fbcfe0) padding-box, var(--edge) border-box; }
+.ceo-card img { flex: none; }
+.ceo-card span { display: block; font-weight: 600; }
+.ceo-card strong { display: block; font-size: 1.5rem; font-weight: 800; font-stretch: 88%; line-height: 1.2; }
 .offices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 30px; }
 address { font-style: normal; padding: 22px; border-radius: 20px; background: linear-gradient(150deg, #ffe9b8, #ffc6b4); }
 address:nth-child(2) { background: linear-gradient(150deg, #fbcfe0, #d9ccf8); }
@@ -310,9 +317,9 @@ dialog .acts { grid-template-columns: 1fr 1fr; }
   .dock a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; background: linear-gradient(100deg, #ffe9b8, #ffc6b4); font-weight: 800; text-decoration: none; }
   .dock .wa { background: var(--wa); color: #fff; }
   .public #toast { bottom: 76px; }
-  .public .quote, .topbar a, .brand .trio { display: none; }
+  .public .quote, .topbar a, .brand .trio, .brand .ceo { display: none; }
   .topbar .wrap { justify-content: center; }
-  .topbar span { margin: 0; text-align: center; }
+  .topbar span, .topbar .ceo-bar { display: block; width: 100%; margin: 0; text-align: center; }
   .plaques li { min-height: 116px; padding-inline: 14px; font-size: 1rem; }
   .commit { padding: 18px; }
   .ribbon { font-size: 1.0625rem; }
