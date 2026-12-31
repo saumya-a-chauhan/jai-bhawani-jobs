@@ -23,7 +23,7 @@
 
 <main class="wrap">
   <section class="gate" id="gate" hidden>
-    <h1>Manage your jobs</h1>
+    <h1 id="gateTitle">Manage your jobs</h1>
     <form id="demoGate" hidden>
       <p>This is a demo. Changes are saved on this device only, so try anything. On the live website you will sign in here with your own password.</p>
       <button class="btn rani" type="submit">Open demo panel</button>
@@ -31,8 +31,22 @@
     <form id="loginForm" hidden>
       <label><span>Email</span><input name="email" type="email" required autocomplete="username"></label>
       <label><span>Password</span><input name="password" type="password" required autocomplete="current-password"></label>
-      <p class="msg" id="loginMsg" role="alert"></p>
+      <p class="msg" role="alert"></p>
       <button class="btn rani" type="submit">Sign in</button>
+      <button class="link" id="forgot" type="button">Forgot password?</button>
+    </form>
+    <form id="forgotForm" hidden>
+      <p>Write the admin email. We will send it a link to set a new password.</p>
+      <label><span>Email</span><input name="email" type="email" required autocomplete="username"></label>
+      <p class="msg" role="alert"></p>
+      <button class="btn rani" type="submit">Send the link</button>
+      <button class="link" type="button" data-login>Back to sign in</button>
+    </form>
+    <form id="resetForm" hidden>
+      <label><span>New password (at least 8 characters)</span><input name="next" type="password" required minlength="8" autocomplete="new-password"></label>
+      <label><span>New password again</span><input name="again" type="password" required autocomplete="new-password"></label>
+      <p class="msg" role="alert"></p>
+      <button class="btn rani" type="submit">Save new password</button>
     </form>
   </section>
 
@@ -46,7 +60,7 @@
     </div>
     <div class="sum"><span id="sum" aria-live="polite"></span><input id="find" type="search" aria-label="Find in this list" placeholder="Find in this list" autocomplete="off"></div>
     <div class="rows" id="rows"></div>
-    <p class="foot"><button class="btn line" id="download" type="button">Download all data</button></p>
+    <p class="foot"><button class="btn line" id="download" type="button">Download all data</button> <button class="btn line" id="changePw" type="button">Change password</button></p>
     <p class="small" id="demoFoot">Demo: this data is on this device only. <button class="link" id="reset" type="button">Bring back the sample data</button></p>
   </section>
 </main>
@@ -71,6 +85,17 @@
     <button class="btn rani wide" type="submit" id="save">Post job</button>
   </form>
   <datalist id="roleList"></datalist><datalist id="cityList"></datalist>
+</dialog>
+<dialog id="pwDialog" aria-labelledby="pwTitle">
+  <button class="x" type="button" data-close aria-label="Close">×</button>
+  <h2 id="pwTitle">Change password</h2>
+  <form id="pwForm" class="form">
+    <label class="wide"><span>Current password</span><input name="current" type="password" required autocomplete="current-password"></label>
+    <label class="wide"><span>New password (at least 8 characters)</span><input name="next" type="password" required minlength="8" autocomplete="new-password"></label>
+    <label class="wide"><span>New password again</span><input name="again" type="password" required autocomplete="new-password"></label>
+    <p class="msg wide" role="alert"></p>
+    <button class="btn rani wide" type="submit">Save new password</button>
+  </form>
 </dialog>
 <div id="toast" role="status"></div>
 </body>

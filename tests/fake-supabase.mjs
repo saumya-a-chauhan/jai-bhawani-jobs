@@ -19,7 +19,8 @@ export async function start({ port = 0, siteOrigin = 'http://site.test', mailOk 
   const outsider = '00000000-0000-4000-8000-000000000002';
   await pg.exec(`insert into auth.users values ('${admin}'), ('${outsider}'); insert into public.admins values ('${admin}');`);
   const people = { 'admin@test': admin, 'outsider@test': outsider };
-  const access = new Map(); const refresh = new Map(); const mails = [];
+  const passwords = { [admin]: 'pw', [outsider]: 'pw' };
+  const access = new Map(); const refresh = new Map(); const mails = []; const recovers = [];
   let n = 0;
 
   async function rest(method, path, params, token, body) {
@@ -72,18 +73,41 @@ export async function start({ port = 0, siteOrigin = 'http://site.test', mailOk 
     if (req.method === 'OPTIONS') { res.writeHead(204, cors); res.end(); return; }
     if (u.pathname === '/auth/v1/token') {
       const b = JSON.parse(raw);
-      const id = u.searchParams.get('grant_type') === 'password' ? (b.password === 'pw' && people[b.email]) : refresh.get(b.refresh_token);
+      const id = u.searchParams.get('grant_type') === 'password' ? (b.password === passwords[people[b.email]] && people[b.email]) : refresh.get(b.refresh_token);
       refresh.delete(b.refresh_token);
       if (!id) return send(400, {});
       const s = { access_token: `a${++n}`, refresh_token: `r${n}` };
       access.set(s.access_token, id); refresh.set(s.refresh_token, id);
       return send(200, s);
     }
-    if (u.pathname === '/auth/v1/logout') return send(200, {});
+    if (u.pathname === '/auth/v1/logout') {
+      const id = access.get(token); const others = u.searchParams.get('scope') === 'others';
+      for (const [t, who] of access) if (who === id && !(others && t === token)) access.delete(t);
+      for (const [t, who] of refresh) if (who === id && !(others && t === token.replace('a', 'r'))) refresh.delete(t);
+      return send(200, {});
+    }
+    if (u.pathname === '/auth/v1/recover') { recovers.push(JSON.parse(raw).email); return send(200, {}); }
+    if (u.pathname === '/auth/v1/user') {
+      const id = access.get(token);
+      if (!id) return send(401, {});
+      if (req.method === 'PUT') {
+        const { password } = JSON.parse(raw);
+        if (password.length < 6) return send(422, { error_code: 'weak_password' });
+        if (password === passwords[id]) return send(422, { error_code: 'same_password' });
+        passwords[id] = password;
+      }
+      return send(200, { id, email: Object.keys(people).find((k) => people[k] === id) });
+    }
     if (u.pathname.startsWith('/rest/v1/')) return send(...await rest(req.method, u.pathname, u.searchParams, token, raw ? JSON.parse(raw) : null));
     send(404, {});
   });
   await new Promise((r) => { server.listen(port, '127.0.0.1', r); });
   const base = `http://127.0.0.1:${server.address().port}`;
-  return { base, pg, mails, expireLogins: () => access.clear(), stop: () => { server.close(); return pg.close(); } };
+  // What the link in a reset email adds to the admin address.
+  const resetLink = (email) => {
+    const s = { a: `a${++n}`, r: `r${n}` };
+    access.set(s.a, people[email]); refresh.set(s.r, people[email]);
+    return `#access_token=${s.a}&expires_in=3600&refresh_token=${s.r}&token_type=bearer&type=recovery`;
+  };
+  return { base, pg, mails, recovers, resetLink, expireLogins: () => access.clear(), stop: () => { server.close(); return pg.close(); } };
 }

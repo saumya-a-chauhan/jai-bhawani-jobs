@@ -182,27 +182,59 @@ dlg.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) dlg
 
 /* ---------- Sign in and start-up ---------- */
 
-function showGate(message = '') {
-  if (dlg.open) dlg.close();
+const pwDlg = $('#pwDialog');
+const GATES = { loginForm: 'Manage your jobs', forgotForm: 'Forgot password', resetForm: 'Set a new password' };
+function gateForm(id, message = '', good = false) {
+  for (const f of Object.keys(GATES)) $(`#${f}`).hidden = f !== id;
+  $('#gateTitle').textContent = GATES[id];
+  $(`#${id} .msg`).textContent = message;
+  $(`#${id} .msg`).classList.toggle('good', good);
+}
+function showGate(message = '', id = 'loginForm') {
+  for (const d of [dlg, pwDlg]) if (d.open) d.close();
   $('#panel').hidden = $('#signOut').hidden = true;
   $('#gate').hidden = false;
   $('#demoGate').hidden = !store.demo;
-  $('#loginForm').hidden = store.demo;
-  $('#loginMsg').textContent = message;
+  if (!store.demo) gateForm(id, message);
 }
 function showPanel() { $('#gate').hidden = true; $('#panel').hidden = $('#signOut').hidden = false; return refresh(); }
 
 $('#demoGate').onsubmit = async (e) => { e.preventDefault(); await store.signIn(); showPanel(); };
-$('#loginForm').onsubmit = async (e) => {
-  e.preventDefault();
-  const f = e.target.elements;
-  const b = $('#loginForm button');
-  b.disabled = true;
-  $('#loginMsg').textContent = '';
-  try { await store.signIn(f.email.value.trim(), f.password.value); e.target.reset(); await showPanel(); } catch (err) {
-    $('#loginMsg').textContent = err.code === 'login' ? 'Wrong email or password.' : 'No connection. Check the internet and try again.';
-  } finally { b.disabled = false; }
+// Runs a sign-in or password form: one send at a time, and a clear message if it fails.
+const PROBLEMS = {
+  login: 'Wrong email or password.', weak: 'That password is too easy to guess. Try a longer one.', same: 'That is already your password. Choose a different one.',
+  'too-many': 'Too many tries. Wait an hour, then try again.', save: 'That did not work. Please try again.',
 };
+function onForm(id, send, problems = {}) {
+  const el = $(`#${id}`);
+  const msg = el.querySelector('.msg');
+  const b = el.querySelector('[type=submit]');
+  el.onsubmit = async (e) => {
+    e.preventDefault();
+    const f = el.elements;
+    msg.textContent = '';
+    msg.classList.remove('good');
+    if (f.again && f.again.value !== f.next.value) { msg.textContent = 'The two new passwords are not the same.'; f.again.focus(); return; }
+    b.disabled = true;
+    try { await send(f); el.reset(); } catch (err) {
+      msg.textContent = { ...PROBLEMS, ...problems }[err.code] ?? 'No connection. Check the internet and try again.';
+    } finally { b.disabled = false; }
+  };
+}
+onForm('loginForm', async (f) => { await store.signIn(f.email.value.trim(), f.password.value); await showPanel(); });
+onForm('forgotForm', async (f) => {
+  await store.sendReset(f.email.value.trim());
+  gateForm('loginForm', 'If that is the admin email, a link is on its way. Check the inbox and Spam.', true);
+});
+onForm('resetForm', async (f) => { await store.setPassword(f.next.value); await showPanel(); toast('New password saved'); },
+  { login: 'This link has expired. Reload the page and ask for a new one.' });
+onForm('pwForm', async (f) => { await store.changePassword(f.current.value, f.next.value); pwDlg.close(); toast('Password changed. Other devices are signed out.'); },
+  { login: 'The current password is wrong.' });
+$('#forgot').onclick = () => { $('#forgotForm').elements.email.value = $('#loginForm').elements.email.value; gateForm('forgotForm'); };
+$('[data-login]').onclick = () => gateForm('loginForm');
+$('#changePw').hidden = store.demo;
+$('#changePw').onclick = () => { $('#pwForm').reset(); $('#pwForm .msg').textContent = ''; pwDlg.showModal(); };
+pwDlg.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) pwDlg.close(); });
 $('#signOut').onclick = async () => { await store.signOut(); jobs = []; enquiries = []; $('#rows').replaceChildren(); showGate(); };
 $('#add').onclick = () => openEditor(null);
 $('#find').oninput = draw;
@@ -233,4 +265,8 @@ form.elements.category.innerHTML = Object.entries(CATEGORIES).map(([id, names]) 
 $('#roleList').innerHTML = ROLE_NAMES.map((r) => `<option value="${esc(r)}">`).join('');
 $('#demoFoot').hidden = !store.demo;
 store.onChange(() => { if (!$('#panel').hidden && !busy) refresh(); }, { poll: true });
-if (store.signedIn()) showPanel(); else showGate();
+const link = store.demo ? '' : store.fromResetLink(location.hash);
+if (link) history.replaceState(null, '', location.pathname); // the link holds a sign-in, so take it out of the address bar
+if (link === 'ready') showGate('', 'resetForm');
+else if (link === 'expired') showGate('That link has expired or was already used. Ask for a new one.', 'forgotForm');
+else if (store.signedIn()) showPanel(); else showGate();

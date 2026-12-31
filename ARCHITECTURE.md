@@ -76,8 +76,12 @@ message and needs business verification with Meta.
 6. In `assets/config.js`, set `BACKEND` to the project address and publishable key.
 7. Cloudflare Pages builds the site from the `main` branch on GitHub after every push.
    Build command: `mkdir -p dist && cp -r *.html assets dist && (cp robots.txt sitemap.xml dist || true)`, output folder `dist`.
-8. When the address changes, update it in `index.html`, `admin.html`, `robots.txt`, `sitemap.xml`
-   and the function's `SITE_ORIGIN` secret.
+8. Password reset emails: in Authentication, set the Site URL to the admin page
+   (`https://www.jaibhawanienterprises.in/admin`) and turn on custom SMTP with Resend
+   (host `smtp.resend.com`, port 465, user `resend`, password = a Resend API key).
+   Supabase's own mailer only writes to members of the Supabase team.
+9. When the address changes, update it in `index.html`, `admin.html`, `robots.txt`, `sitemap.xml`
+   the function's `SITE_ORIGIN` secret and the Site URL.
 
 Live address: https://www.jaibhawanienterprises.in. The old `pages.dev` and GitHub Pages addresses forward to it.
 The domain is registered and managed at GoDaddy, on GoDaddy's nameservers: `www` is a CNAME to

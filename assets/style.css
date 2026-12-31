@@ -286,7 +286,7 @@ dialog .acts { grid-template-columns: 1fr 1fr; }
 .tools .btn { min-height: 44px; padding: 9px 15px 4px; }
 .tools .del { color: var(--red); margin-left: auto; }
 .empty { background: var(--soft); border-radius: 20px; padding: 32px 22px; }
-.foot { margin-top: 28px; }
+.foot { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; }
 .link { border: 0; background: none; padding: 8px 0; text-decoration: underline; font-weight: 600; }
 .form { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 18px; }
 

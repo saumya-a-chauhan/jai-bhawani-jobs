@@ -98,8 +98,8 @@ export function liveStore({ url, key }) {
   }
 
   let refreshing = null;
-  async function rest(path, init = {}, retried = false) {
-    const res = await fetch(`${url}/rest/v1/${path}`, {
+  async function call(path, init = {}, retried = false) {
+    const res = await fetch(`${url}/${path}`, {
       ...init,
       headers: { apikey: key, 'content-type': 'application/json', prefer: 'return=representation', ...(session && { authorization: `Bearer ${session.access}` }) },
     });
@@ -108,10 +108,21 @@ export function liveStore({ url, key }) {
       refreshing ??= token('refresh_token', { refresh_token: session.refresh })
         .catch((e) => { if (e.code === 'login') keep(null); throw e; }).finally(() => { refreshing = null; });
       await refreshing;
-      return rest(path, init, true);
+      return call(path, init, true);
     }
-    if (!res.ok) throw fail('save');
+    if (!res.ok) {
+      const { error_code } = await res.json().catch(() => ({}));
+      throw fail({ weak_password: 'weak', same_password: 'same' }[error_code] ?? 'save');
+    }
     return res.json();
+  }
+  const rest = (path, init) => call(`rest/v1/${path}`, init);
+  const logout = (scope) => fetch(`${url}/auth/v1/logout?scope=${scope}`, { method: 'POST', headers: { apikey: key, authorization: `Bearer ${session.access}` } }).catch(() => {});
+  // Saves the new password, then signs out every other phone and computer.
+  async function setPassword(password) {
+    await call('auth/v1/user', { method: 'PUT', body: JSON.stringify({ password }) });
+    keep(session);
+    await logout('others');
   }
   // The database only returns rows it let us change, so an empty answer means "not allowed".
   const write = async (path, method, row) => {
@@ -141,9 +152,31 @@ export function liveStore({ url, key }) {
     signedIn: () => Boolean(session),
     signIn: (email, password) => token('password', { email, password }),
     async signOut() {
-      const s = session;
+      const done = session && logout('global');
       keep(null);
-      if (s) await fetch(`${url}/auth/v1/logout`, { method: 'POST', headers: { apikey: key, authorization: `Bearer ${s.access}` } }).catch(() => {});
+      await done;
+    },
+    async changePassword(current, next) {
+      const { email } = await call('auth/v1/user');
+      await token('password', { email, password: current }); // proves the person knows the current one
+      await setPassword(next);
+    },
+    setPassword,
+    async sendReset(email) {
+      const res = await fetch(`${url}/auth/v1/recover`, {
+        method: 'POST', headers: { apikey: key, 'content-type': 'application/json' }, body: JSON.stringify({ email }),
+      });
+      if (!res.ok) throw fail(res.status === 429 ? 'too-many' : 'save');
+    },
+    // Opened from the link in a reset email? Returns 'ready', 'expired' or ''.
+    // The sign-in from the link is not stored until the new password is saved.
+    fromResetLink(hash) {
+      const p = new URLSearchParams(hash.slice(1));
+      if (p.get('type') === 'recovery' && p.get('access_token')) {
+        session = { access: p.get('access_token'), refresh: p.get('refresh_token') };
+        return 'ready';
+      }
+      return p.has('error') ? 'expired' : '';
     },
     // Runs when the person returns to the page. With `poll`, also every minute (admin panel).
     onChange(fn, { poll = false } = {}) {

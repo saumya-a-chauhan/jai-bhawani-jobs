@@ -100,3 +100,33 @@ test('the form handler uses new secret keys, and falls back to the old key', asy
   assert.deepEqual(dbKeys({ SUPABASE_SECRET_KEYS: '{"default":"sb_secret_x"}', SUPABASE_SERVICE_ROLE_KEY: 'old' }), { apikey: 'sb_secret_x' });
   for (const bad of [undefined, '', '{}', 'oops']) assert.deepEqual(dbKeys({ SUPABASE_SECRET_KEYS: bad, SUPABASE_SERVICE_ROLE_KEY: 'old' }), { apikey: 'old', authorization: 'Bearer old' });
 });
+
+test('changing the password needs the current one and signs out other devices', async () => {
+  const phone = open(); await phone.signIn('admin@test', 'pw');
+  const laptop = open(); await laptop.signIn('admin@test', 'pw');
+  await assert.rejects(phone.changePassword('wrong', 'new-password'), { code: 'login' });
+  await assert.rejects(phone.changePassword('pw', 'abc'), { code: 'weak' });
+  await assert.rejects(phone.changePassword('pw', 'pw'));
+  s.expireLogins(); // also works when the sign-in has to renew itself first
+  await phone.changePassword('pw', 'new-password');
+  await phone.saveJob(job);
+  await assert.rejects(laptop.saveJob(job), { code: 'login' });
+  assert.equal(laptop.signedIn(), false);
+  await assert.rejects(open().signIn('admin@test', 'pw'), { code: 'login' });
+  await phone.changePassword('new-password', 'pw-again');
+  await assert.rejects(phone.changePassword('pw-again', 'pw-again'), { code: 'same' });
+});
+
+test('a reset link lets the admin set a new password without the old one', async () => {
+  const p = open();
+  await p.sendReset('admin@test');
+  assert.deepEqual(s.recovers, ['admin@test']);
+  assert.equal(p.fromResetLink(''), '');
+  assert.equal(p.fromResetLink('#error=access_denied&error_code=otp_expired'), 'expired');
+  assert.equal(p.signedIn(), false);
+  assert.equal(p.fromResetLink(s.resetLink('admin@test')), 'ready');
+  await p.setPassword('from-the-link');
+  await p.saveJob(job);
+  const next = open(); await next.signIn('admin@test', 'from-the-link');
+  await next.changePassword('from-the-link', 'pw-final');
+});
